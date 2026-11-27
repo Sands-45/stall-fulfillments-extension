@@ -1,17 +1,26 @@
 {
-  "$schema": "https://extensions.stallpos.com/schema/v1/schema.json",
+  "$schema": "https://extensions.stallpos.com/schema/v2/schema.json",
   "id": "fulfillments",
   "name": "Fulfillments",
   "description": "Extension for browsing and managing fulfillments",
-  "keywords": ["fulfillments", "shipping", "delivery"],
+  "keywords": [
+    "fulfillments",
+    "shipping",
+    "delivery"
+  ],
   "icon": "/assets/icon.png",
-  "version": "0.0.1",
-  "authors": ["Stall"],
+  "version": "0.0.2",
+  "authors": [
+    "Stall"
+  ],
   "repo": "https://github.com/stall/fulfillments",
   "homepage": "https://github.com/stallpos/fulfillments",
   "entrypoint": {
     "id": "fulfillments",
     "type": "lookup"
   },
+  "scopes": [
+    "fulfillments:write"
+  ],
   "offline_ready": true
 }

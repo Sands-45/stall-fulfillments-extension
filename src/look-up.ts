@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { local_db } from "@use-stall/core";
+import { db } from "@use-stall/host";
 import type { ExtensionLookupGroup, UnifiedFulfillmentType } from "@use-stall/types";
 
 const to_safe_string = (value: unknown): string => {
@@ -16,7 +16,7 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
     source: "fulfillments",
     fetch: async ({ search_query }) => {
       const query = search_query.trim().toLowerCase();
-      const rows = (await local_db.fulfillments.toArray()) as UnifiedFulfillmentType[];
+      const rows = (await db.fulfillments.toArray()) as UnifiedFulfillmentType[];
 
       const mapped = rows.map((row) => ({
         ...row,

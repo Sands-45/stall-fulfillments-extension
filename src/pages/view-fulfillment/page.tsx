@@ -1,7 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { useLiveQuery } from "dexie-react-hooks";
-import { local_db } from "@use-stall/core";
+import { db, useLiveQuery } from "@use-stall/host";
 import type { RuntimeProps, UnifiedFulfillmentType } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { format_date, safe_to_number, safe_to_string, to_array } from "../../utils";
@@ -18,7 +17,7 @@ const ViewFulfillmentPage = (_props: RuntimeProps) => {
   const fulfillment_id = search_params.get("id") ?? "";
 
   const fulfillment = useLiveQuery(
-    () => local_db.fulfillments.get(fulfillment_id as never),
+    () => db.fulfillments.get(fulfillment_id),
     [fulfillment_id],
   ) as UnifiedFulfillmentType | undefined;
 

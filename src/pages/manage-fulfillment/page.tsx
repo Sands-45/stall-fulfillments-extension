@@ -1,6 +1,5 @@
 import React from "react";
-import { fulfillments, generate_offline_id, local_db } from "@use-stall/core";
-import { useLiveQuery } from "dexie-react-hooks";
+import { db, fulfillments, offline_id, useLiveQuery } from "@use-stall/host";
 import { motion } from "framer-motion";
 import type {
   RuntimeProps,
@@ -39,14 +38,14 @@ const build_metadata = () => {
   };
 };
 
-const ManageFulfillmentPage = ({ stall }: RuntimeProps) => {
+const ManageFulfillmentPage = (_props: RuntimeProps) => {
   const navigate = useNavigate();
   const [search_params] = useSearchParams();
   const fulfillment_id = search_params.get("id") ?? "";
   const is_edit_mode = fulfillment_id.length > 0;
 
   const existing = useLiveQuery(
-    () => (is_edit_mode ? local_db.fulfillments.get(fulfillment_id as never) : undefined),
+    () => (is_edit_mode ? db.fulfillments.get(fulfillment_id) : undefined),
     [fulfillment_id, is_edit_mode],
   ) as UnifiedFulfillmentType | undefined;
 
@@ -83,36 +82,45 @@ const ManageFulfillmentPage = ({ stall }: RuntimeProps) => {
       const now = new Date().toISOString();
 
       if (is_edit_mode && existing) {
-        await fulfillments.update({
-          sdk: stall,
-          id: existing.id,
-          data: {
-            order_id: clean_order_id,
-            tracking_number: tracking_number.trim(),
-            method: method.trim(),
-            provider: provider.trim(),
-            status: status.trim() as any,
-            delivered_at: status === "delivered" ? now : existing.delivered_at,
-            updated_at: now,
-          },
+        await fulfillments.update(existing.id, {
+          order_id: clean_order_id,
+          tracking_number: tracking_number.trim(),
+          method: method.trim(),
+          provider: provider.trim(),
+          status: status.trim() as any,
+          delivered_at: status === "delivered" ? now : existing.delivered_at,
+          updated_at: now,
         });
 
         navigate(`/extensions/fulfillments/view-fulfillment?id=${existing.id}`);
         return;
       }
 
-      const id = generate_offline_id("fulfillments");
+      const id = offline_id();
       const payload: UnifiedFulfillmentType = {
         id,
         order_id: clean_order_id,
+        sales_channel: "",
         tracking_number: tracking_number.trim(),
         method: method.trim(),
         provider: provider.trim(),
+        config_id: "",
         status: status.trim() as any,
         created_at: now,
         updated_at: now,
         delivered_at: status === "delivered" ? now : "",
         line_items: [],
+        shipment: {
+          id: "",
+          quote_id: "",
+          carrier: "",
+          service_code: "",
+          service_name: "",
+          label_url: "",
+          tracking_url: "",
+          booked_at: "",
+        },
+        events: [],
         fees: {
           subtotal: 0,
           total: 0,
@@ -125,10 +133,7 @@ const ManageFulfillmentPage = ({ stall }: RuntimeProps) => {
         metadata: build_metadata(),
       };
 
-      await fulfillments.create({
-        sdk: stall,
-        data: payload,
-      });
+      await fulfillments.create(payload);
 
       navigate(`/extensions/fulfillments/view-fulfillment?id=${id}`);
     } catch (error: unknown) {
