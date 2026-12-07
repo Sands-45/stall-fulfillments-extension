@@ -1,5 +1,5 @@
 import React from "react";
-import { db, fulfillments, offline_id, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { motion } from "framer-motion";
 import type {
   RuntimeProps,
@@ -7,6 +7,8 @@ import type {
   UnifiedFulfillmentType,
 } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
+
+const { db, fulfillments, offline_id, useLiveQuery } = host;
 
 const page_transition_variants = {
   initial: { opacity: 0, x: 16 },

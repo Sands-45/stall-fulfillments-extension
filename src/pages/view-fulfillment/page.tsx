@@ -1,9 +1,11 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { db, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type { RuntimeProps, UnifiedFulfillmentType } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { format_date, safe_to_number, safe_to_string, to_array } from "../../utils";
+
+const { db, useLiveQuery } = host;
 
 const page_transition_variants = {
   initial: { opacity: 0, x: 16 },

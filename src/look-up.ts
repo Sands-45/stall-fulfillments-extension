@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { db } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type { ExtensionLookupGroup, UnifiedFulfillmentType } from "@use-stall/types";
+
+const { db } = host;
 
 const to_safe_string = (value: unknown): string => {
   if (value === null || value === undefined) return "";
